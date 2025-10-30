@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JS Image Preview</title>
+</head>
+<body>
+    <h1>Image Preview Before Upload</h1>
+
+    <input type="file" id="fileInput" accept="image/*">
+    
+    <hr>
+
+    <h2>Image Preview</h2>
+    <div id="previewArea" style="min-height: 100px; border: 1px solid black; padding: 5px;">
+        <p>Your image preview will appear here.</p>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // --- Get DOM References ---
+            const fileInput = document.getElementById('fileInput');
+            const previewArea = document.getElementById('previewArea');
+
+            // --- Event Listener for File Selection ---
+            fileInput.addEventListener('change', (event) => {
+                
+                // Get the first selected file
+                const file = event.target.files[0];
+
+                if (file) {
+                    // Basic check to ensure it's an image
+                    if (!file.type.startsWith('image/')) {
+                        previewArea.innerHTML = '<p style="color: red;">Please select an image file.</p>';
+                        return;
+                    }
+
+                    // Create a FileReader object
+                    const reader = new FileReader();
+
+                    // Define what happens when the reader finishes loading the file
+                    reader.onload = (e) => {
+                        // e.target.result is the Base64 Data URL of the image
+                        const imageURL = e.target.result;
+
+                        // Clear the preview area
+                        previewArea.innerHTML = ''; 
+                        
+                        // Create a new image element
+                        const img = document.createElement('img');
+                        
+                        // Set the image source
+                        img.src = imageURL;
+                        img.alt = "Selected Image Preview";
+
+                        // Set inline styles to make sure the image fits nicely
+                        img.style.maxWidth = '100%';
+                        img.style.height = 'auto';
+                        img.style.display = 'block';
+
+                        // Add the image to the preview area
+                        previewArea.appendChild(img);
+                    };
+
+                    // Start reading the file as a Data URL
+                    reader.readAsDataURL(file);
+
+                } else {
+                    // Case where user opens the dialog but cancels
+                    previewArea.innerHTML = '<p>No image selected.</p>';
+                }
+            });
+        });
+    </script>
+</body>
+</html>
